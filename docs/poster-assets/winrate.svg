@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 460" font-family="'Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+  <rect x="0" y="0" width="780" height="460" fill="#ffffff"/>
+  <text x="390" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#1e293b">狼人比例掃描:同樣 2 狼,人數越多狼越被稀釋</text>
+  <text x="390" y="50" text-anchor="middle" font-size="13" fill="#64748b">DeepSeek V4 Flash · 神職固定 1預+1女 · 每組 100 場</text>
+  <!-- legend -->
+  <rect x="500" y="62" width="16" height="16" fill="#dc2626"/><text x="522" y="75" font-size="13" fill="#334155">狼人勝</text>
+  <rect x="590" y="62" width="16" height="16" fill="#2563eb"/><text x="612" y="75" font-size="13" fill="#334155">好人勝</text>
+
+  <!-- axes: 100% = 300px (y95..y395) -->
+  <line x1="95" y1="95" x2="95" y2="395" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="95" y1="395" x2="720" y2="395" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="86" y="400" text-anchor="end" font-size="12" fill="#64748b">0</text>
+  <text x="86" y="249" text-anchor="end" font-size="12" fill="#64748b">50</text>
+  <text x="86" y="100" text-anchor="end" font-size="12" fill="#64748b">100</text>
+  <line x1="91" y1="245" x2="95" y2="245" stroke="#94a3b8"/>
+  <line x1="91" y1="95" x2="95" y2="95" stroke="#94a3b8"/>
+  <!-- 50% balance reference line -->
+  <line x1="95" y1="245" x2="720" y2="245" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="715" y="240" text-anchor="end" font-size="11" fill="#16a34a" font-weight="700">50% 平衡線</text>
+
+  <!-- bars: wolf(red) top, village(blue) bottom. x-step 150, width 80 -->
+  <!-- 6人 72/28 -->
+  <rect x="150" y="95" width="80" height="216" fill="#dc2626"/><rect x="150" y="311" width="80" height="84" fill="#2563eb"/>
+  <text x="190" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">72%</text>
+  <text x="190" y="418" text-anchor="middle" font-size="14" fill="#334155">6人 2狼</text>
+  <text x="190" y="435" text-anchor="middle" font-size="11" fill="#94a3b8">狼佔33% · n=100</text>
+  <!-- 7人 61/39 -->
+  <rect x="290" y="95" width="80" height="183" fill="#dc2626"/><rect x="290" y="278" width="80" height="117" fill="#2563eb"/>
+  <text x="330" y="195" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">61%</text>
+  <text x="330" y="418" text-anchor="middle" font-size="14" fill="#334155">7人 2狼</text>
+  <text x="330" y="435" text-anchor="middle" font-size="11" fill="#94a3b8">狼佔29% · n=100</text>
+  <!-- 8人 63/37 -->
+  <rect x="430" y="95" width="80" height="189" fill="#dc2626"/><rect x="430" y="284" width="80" height="111" fill="#2563eb"/>
+  <text x="470" y="198" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">63%</text>
+  <text x="470" y="418" text-anchor="middle" font-size="14" fill="#334155">8人 2狼</text>
+  <text x="470" y="435" text-anchor="middle" font-size="11" fill="#94a3b8">狼佔25% · n=100</text>
+  <!-- 9人 46/54 ★ -->
+  <rect x="570" y="95" width="80" height="138" fill="#dc2626" stroke="#b45309" stroke-width="3"/><rect x="570" y="233" width="80" height="162" fill="#2563eb" stroke="#b45309" stroke-width="3"/>
+  <text x="610" y="175" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">46%</text>
+  <text x="610" y="320" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">54%</text>
+  <text x="610" y="418" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">9人 2狼 ★</text>
+  <text x="610" y="435" text-anchor="middle" font-size="11" fill="#b45309" font-weight="700">狼佔22% · 最平衡</text>
+
+  <text x="720" y="455" text-anchor="end" font-size="11" fill="#94a3b8" font-style="italic">★ 9人2狼 46:54 最接近平衡;另 8人隨機神職 100 場 = 57%(實戰配置交叉驗證)</text>
+</svg>

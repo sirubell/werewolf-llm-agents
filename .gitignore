@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+backend/.venv/
+*.egg-info/
+
+# env
+.env
+backend/.env
+
+# Node
+node_modules/
+frontend/dist/
+frontend/node_modules/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# demo artifacts
+*.mp4
+recordings/
+
+# generated simulation data (regenerable via batch_sim.py — keep figures & analysis .md only)
+backend/*.jsonl
+docs/poster-assets/ab/
+docs/poster-assets/transcripts/
