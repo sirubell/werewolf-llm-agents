@@ -3,6 +3,10 @@
 > 給「換一個對話接手」用的全局地圖。先讀這份 → 再看 `06-improvements.md`(待辦)與 `07-presentation.md`(demo/報告)。
 > 專題:LLM 多代理人狼人殺,繁體中文,真人 + AI 同場。時程見 `00-decisions.md`。
 
+> **海報 = 已定稿(2026-06-06)**:研討會海報用程式(python-pptx + LibreOffice)在助教 template 上生成,成品 `docs/poster-assets/模組期末報告海報.pptx`。**內容定稿(as-built)見 `09-poster.md`**;製作方式/工具鏈/重建指令/回饋史見 **`11-poster-build.md`**。思維透視已改用真實 Game 14 淺色重繪卡(非截圖);footer = 無外框 logo 列。**下一步 = 做 PPT,講稿見 `10-ppt.md`**。`09/10` 皆全形標點。
+>
+> **最新進度(2026-06-06)**:① 結構化標籤改**英文** `<thought>/<speech>` 預設(內容仍繁中)。② 修了兩個格式 bug:`clip_speech` 漏 `thinking`、`_too_similar` 擋「發言≈內心」(漏給發言標籤的 fallback)。③ **線上 AI 守門最終 A/B(8w2 各100場):洩漏 14%→2%、狼自曝 7→0、p≈0.002 顯著**(之前「砍半」「17%=17%」都是判準/bug 造成的誤判,已修正)。④ 狼人比例掃描定案:6人72%→7人61%→8人57%→9人46%(9人2狼最平衡)。⑤ 海報 3 張新圖:`architecture/fsm/agent.svg`;`winrate/ab_guard.svg` 已更新。⑥ Mock 重寫對齊現行事件(內心嵌發言、死亡走 death_announce、投票帶 votes)。GitHub:`sirubell/werewolf-llm-agents`(.env 未上)。數據細節見 `08-sim-results.md`。
+
 ## 一句話現況
 **雛形已可完整遊玩、可 demo。** 真人模式(扮 1 號)與純 AI 觀戰皆通;6 種角色、可調人數/職業、節奏暫停、思維透視、Mock 範例播放(demo 保險)、雲端(DeepSeek)/本機(gemma3)可開局選擇。剩的是「打磨 + demo 保險」,核心功能不缺。
 

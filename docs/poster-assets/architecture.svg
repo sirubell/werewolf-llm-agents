@@ -1,59 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 700" font-family="'Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 566" font-family="'Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="920" height="700" fill="#ffffff"/>
+  <rect x="0" y="0" width="760" height="566" fill="#ffffff"/>
 
   <!-- 前端 -->
-  <rect x="160" y="20" width="600" height="92" rx="12" fill="#eef2ff" stroke="#475569" stroke-width="1.5"/>
-  <text x="460" y="52" text-anchor="middle" font-size="21" font-weight="700" fill="#1e293b">前端 React + Vite(笨渲染器)</text>
-  <text x="460" y="82" text-anchor="middle" font-size="15" fill="#475569">玩家環座 · 議事紀錄 · 思維透視 · 暫停回放</text>
+  <rect x="130" y="24" width="500" height="74" rx="12" fill="#eef2ff" stroke="#475569" stroke-width="1.5"/>
+  <text x="380" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#1e293b">前端 React + Vite</text>
+  <text x="380" y="82" text-anchor="middle" font-size="14" fill="#475569">純事件渲染層（無遊戲邏輯）</text>
 
-  <!-- arrow + WebSocket -->
-  <line x1="460" y1="112" x2="460" y2="150" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="475" y="136" font-size="14" fill="#64748b">WebSocket(JSON 事件流)</text>
+  <!-- WebSocket 雙向 -->
+  <line x1="380" y1="98" x2="380" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="392" y="124" font-size="14" fill="#334155">WebSocket（JSON 事件流）</text>
 
-  <!-- 後端 -->
-  <rect x="160" y="152" width="600" height="60" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
-  <text x="460" y="188" text-anchor="middle" font-size="18" font-weight="700" fill="#1e293b">後端 FastAPI(server.py)── 橋接 人類 ↔ 引擎</text>
+  <!-- 後端 FastAPI -->
+  <rect x="130" y="142" width="500" height="56" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="380" y="176" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">後端 FastAPI ── 橋接 人類 ↔ 引擎</text>
 
-  <!-- arrow -->
-  <line x1="460" y1="212" x2="460" y2="250" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="380" y1="198" x2="380" y2="238" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <!-- 引擎 FSM (highlighted) -->
-  <rect x="120" y="252" width="680" height="128" rx="14" fill="#fff7ed" stroke="#b45309" stroke-width="2.5"/>
-  <text x="460" y="286" text-anchor="middle" font-size="20" font-weight="700" fill="#9a3412">遊戲引擎 FSM(engine.py) ── 唯一真實來源</text>
-  <text x="460" y="320" text-anchor="middle" font-size="15" fill="#7c2d12">夜:守衛 → 狼(商量) → 預言家 → 女巫</text>
-  <text x="460" y="348" text-anchor="middle" font-size="15" fill="#7c2d12">日:公布死亡 → 討論 → 投票 → 處決 → 每日反思</text>
+  <!-- 引擎 FSM (highlighted, single source of truth) -->
+  <rect x="100" y="240" width="560" height="72" rx="14" fill="#fff7ed" stroke="#b45309" stroke-width="2.5"/>
+  <text x="380" y="272" text-anchor="middle" font-size="19" font-weight="700" fill="#9a3412">遊戲引擎（狀態機）── 集中掌管規則與狀態</text>
+  <text x="380" y="298" text-anchor="middle" font-size="13.5" fill="#7c2d12">夜／日階段循環（流程見「狀態機圖」）</text>
 
-  <!-- fork lines -->
-  <path d="M460,380 L460,402 L275,402 L275,430" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M460,380 L460,402 L645,402 L645,430" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- fork -->
+  <path d="M380,312 L380,338 L235,338 L235,366" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M380,312 L380,338 L525,338 L525,366" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
 
   <!-- 人類席 -->
-  <rect x="110" y="432" width="330" height="92" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
-  <text x="275" y="464" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">人類席</text>
-  <text x="275" y="490" text-anchor="middle" font-size="13.5" fill="#475569">發 request_human_action</text>
-  <text x="275" y="510" text-anchor="middle" font-size="13.5" fill="#475569">Future 等待 + 逾時自動預設</text>
+  <rect x="95" y="368" width="280" height="74" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="235" y="400" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">人類席</text>
+  <text x="235" y="424" text-anchor="middle" font-size="13" fill="#475569">等待輸入 + 逾時自動預設</text>
 
   <!-- AI 席 -->
-  <rect x="480" y="432" width="330" height="92" rx="12" fill="#ecfdf5" stroke="#475569" stroke-width="1.5"/>
-  <text x="645" y="462" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">AI 席(Agent 層)</text>
-  <text x="645" y="486" text-anchor="middle" font-size="13" fill="#475569">組 prompt → LLM → 解析 → 🛡️AI 守門</text>
-  <text x="645" y="506" text-anchor="middle" font-size="13" fill="#475569">XML &lt;思考&gt;&lt;發言&gt; · 私有記憶 · 守門即時改寫</text>
+  <rect x="385" y="368" width="280" height="74" rx="12" fill="#ecfdf5" stroke="#475569" stroke-width="1.5"/>
+  <text x="525" y="400" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">AI 席（Agent 層）</text>
+  <text x="525" y="424" text-anchor="middle" font-size="13" fill="#475569">組裝→LLM→解析（見「Agent 圖」）</text>
 
-  <!-- arrow AI -> LLM -->
-  <line x1="645" y1="524" x2="645" y2="558" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="525" y1="442" x2="525" y2="478" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
 
   <!-- LLM -->
-  <rect x="430" y="560" width="430" height="110" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-  <text x="645" y="592" text-anchor="middle" font-size="18" font-weight="700" fill="#1e3a8a">LLM 模型</text>
-  <text x="645" y="618" text-anchor="middle" font-size="14" fill="#1e40af">雲端 DeepSeek V4 Flash / 本機 gemma3:27b</text>
-  <text x="645" y="644" text-anchor="middle" font-size="14" fill="#b91c1c">解析失敗 → 多層 fallback(永不卡死)</text>
-
-  <!-- principle tag -->
-  <text x="120" y="600" font-size="14" fill="#475569" font-style="italic">確定性的賽局狀態機,</text>
-  <text x="120" y="622" font-size="14" fill="#475569" font-style="italic">包住不確定的 LLM 決策。</text>
+  <rect x="345" y="480" width="360" height="72" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="525" y="514" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">LLM 模型</text>
+  <text x="525" y="540" text-anchor="middle" font-size="13.5" fill="#1e40af">雲端 DeepSeek V4 Flash／本機 gemma3:27b</text>
 </svg>

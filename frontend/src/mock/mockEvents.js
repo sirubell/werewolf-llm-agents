@@ -2,130 +2,145 @@
 // Used by the "▶ 播放範例(Mock)" button and ?mock=1 so the UI can be
 // demoed and verified WITHOUT a backend. Same event shapes the real
 // server sends, fed through the same reducer.
-
-// Each entry: [delayMsBeforeDispatch, event]
-// Roles in this script (revealed at the end):
-//   0 你(平民) 1 阿哲(狼人) 2 小柔(預言家) 3 大牛(女巫) 4 美玲(狼人) 5 老王(平民)
+//
+// ★ 真實對局重現:這是實際模擬產生的 Game 14(8 人 2 狼,好人逆轉勝)。
+//   白天每位玩家的「發言」與「內心」皆【逐字取自對局記錄】
+//   (docs/poster-assets/ab/G_game14.txt),供「思維透視」擷圖用。
+//   夜晚事件(查驗/刀人)依對局結果最小重建,僅作銜接。
+//
+// Event shapes match the CURRENT engine:
+//   - player_spoke carries `thought` inline → 思維透視把內心嵌在發言泡泡裡
+//   - 死亡 / 平安夜 走 death_announce
+//   - vote_result 帶 `votes`{voter:target} → 畫出「誰投誰」
+//   - 夜晚私密推理走 debug_thought(獨立內心行)
+//
+// 角色(結算揭曉):
+//   1號 平民 · 2號 女巫 · 3號 平民 · 4號 預言家 · 5號 狼人 · 6號 平民 · 7號 平民 · 8號 狼人
 
 const players = [
-  { seat: 0, name: '你', alive: true, is_human: true },
-  { seat: 1, name: '阿哲', alive: true, is_human: false },
-  { seat: 2, name: '小柔', alive: true, is_human: false },
-  { seat: 3, name: '大牛', alive: true, is_human: false },
-  { seat: 4, name: '美玲', alive: true, is_human: false },
-  { seat: 5, name: '老王', alive: true, is_human: false },
+  { seat: 1, name: '1號', alive: true, is_human: false },
+  { seat: 2, name: '2號', alive: true, is_human: false },
+  { seat: 3, name: '3號', alive: true, is_human: false },
+  { seat: 4, name: '4號', alive: true, is_human: false },
+  { seat: 5, name: '5號', alive: true, is_human: false },
+  { seat: 6, name: '6號', alive: true, is_human: false },
+  { seat: 7, name: '7號', alive: true, is_human: false },
+  { seat: 8, name: '8號', alive: true, is_human: false },
 ];
+
+const reveal = (dead) =>
+  players.map((p) => (dead[p.seat] ? { ...p, alive: false, role: dead[p.seat] } : p));
 
 export const mockScript = [
   [200, { type: 'game_state', players, phase: 'NIGHT_WOLF', day: 1 }],
 
-  // ── Night 1 ──
+  // ── Night 1(夜晚為依結果重建的銜接;狼人密謀對齊他們隔天的實際行動)──
   [600, { type: 'phase_change', phase: 'NIGHT_WOLF', day: 1 }],
-  [700, { type: 'ai_thinking', seat: 1, name: '阿哲' }],
-  [1100, { type: 'debug_thought', seat: 1, name: '阿哲', phase: 'NIGHT_WOLF', thought: '我跟美玲是狼。預言家最危險，但還沒跳，先殺看起來最會帶風向的老王，把好人領袖拔掉。' }],
-  [900, { type: 'ai_thinking', seat: 4, name: '美玲' }],
-  [1100, { type: 'debug_thought', seat: 4, name: '美玲', phase: 'NIGHT_WOLF', thought: '同意阿哲，刀老王。明天我就裝平民跟著投。' }],
+  [700, { type: 'ai_thinking', seat: 8, name: '8號' }],
+  [1100, { type: 'debug_thought', seat: 8, name: '8號', phase: 'NIGHT_WOLF', thought: '我跟5號是同隊狼人。今晚先挑個威脅大的好人下刀,明天我直接跳預言家、查殺1號帶節奏,把場面攪渾。' }],
+  [900, { type: 'ai_thinking', seat: 5, name: '5號' }],
+  [1100, { type: 'debug_thought', seat: 5, name: '5號', phase: 'NIGHT_WOLF', thought: '收到。我明天裝平民低調跟票,要是有人查殺我,就反咬回去說他才是狼,幫自己洗清。' }],
 
   [700, { type: 'phase_change', phase: 'NIGHT_SEER', day: 1 }],
-  [600, { type: 'ai_thinking', seat: 2, name: '小柔' }],
-  [1100, { type: 'debug_thought', seat: 2, name: '小柔', phase: 'NIGHT_SEER', thought: '我是預言家，今晚查阿哲。直覺他位置很狼。' }],
-  [600, { type: 'debug_thought', seat: 2, name: '小柔', phase: 'NIGHT_SEER', thought: '查驗結果：阿哲是【狼人】！明天我要不要跳？先看死人是誰。' }],
+  [600, { type: 'ai_thinking', seat: 4, name: '4號' }],
+  [1100, { type: 'debug_thought', seat: 4, name: '4號', phase: 'NIGHT_SEER', thought: '今晚我查驗 5 號 …… 結果:【狼人】。先記著,看明天場面再決定要不要跳。' }],
 
   [700, { type: 'phase_change', phase: 'NIGHT_WITCH', day: 1 }],
-  [600, { type: 'ai_thinking', seat: 3, name: '大牛' }],
-  [1100, { type: 'debug_thought', seat: 3, name: '大牛', phase: 'NIGHT_WITCH', thought: '我是女巫。今晚被刀的是老王。第一晚解藥留著還是用？老王發言通常很準，救他比較穩，這晚就解藥救人，毒藥先留。' }],
+  [600, { type: 'ai_thinking', seat: 2, name: '2號' }],
 
-  // ── Day 1 announce ──
+  // ── Day 1 announce(平安夜)──
   [800, { type: 'phase_change', phase: 'DAY_ANNOUNCE', day: 1 }],
-  [900, { type: 'death_announce', deaths: [] }],
-  [1200, { type: 'player_spoke', seat: 3, name: '系統', text: '昨夜平安夜，無人死亡。' }],
+  [1000, { type: 'death_announce', deaths: [] }],
 
-  // ── Day 1 discuss ──
+  // ── Day 1 discuss(發言/內心逐字取自 Game 14)──
   [900, { type: 'phase_change', phase: 'DAY_DISCUSS', day: 1 }],
-  [700, { type: 'ai_thinking', seat: 2, name: '小柔' }],
-  [1300, { type: 'player_spoke', seat: 2, name: '小柔', text: '我跳預言家。昨晚我查的是 1 號阿哲，結果是狼人。今天請大家跟我投阿哲，平安夜代表女巫救了人，狼隊很急。' }],
-  [600, { type: 'debug_thought', seat: 2, name: '小柔', phase: 'DAY_DISCUSS', thought: '直接報金水太冒險，先把阿哲的查殺甩出去施壓。' }],
+  [700, { type: 'ai_thinking', seat: 8, name: '8號' }],
+  [1300, { type: 'player_spoke', seat: 8, name: '8號', text: '我是預言家,昨晚查了1號,他是狼人!大家今天一起投1號,別讓他帶風向,第一天就把這隻狼揪出來!', thought: '我是狼人,要帶節奏,假裝預言家報查殺1號來混淆視聽。' }],
 
-  [700, { type: 'ai_thinking', seat: 1, name: '阿哲' }],
-  [1300, { type: 'player_spoke', seat: 1, name: '阿哲', text: '小柔你血口噴人！我才是真預言家，昨晚我查的是 2 號你，你就是狼。大家別被她帶走，她急著跳就是心虛。' }],
-  [600, { type: 'debug_thought', seat: 1, name: '阿哲', phase: 'DAY_DISCUSS', thought: '被查殺了，只能對跳硬咬她。把水攪渾，讓好人分不清誰真誰假。' }],
+  [800, { type: 'ai_thinking', seat: 1, name: '1號' }],
+  [1300, { type: 'player_spoke', seat: 1, name: '1號', text: '8號你太假了吧！第一天平安夜就跳預言家查殺我？我連話都還沒講你就在帶風向！你這狼人想扛推我,大家別信他,今天直接歸票8號!', thought: '8號悍跳查殺我,想帶節奏,肯定是狼,我要強勢反擊。' }],
 
-  [700, { type: 'ai_thinking', seat: 5, name: '老王' }],
-  [1300, { type: 'player_spoke', seat: 5, name: '老王', text: '兩個預言家對跳。小柔的邏輯比較順，平安夜確實像女巫救人。阿哲反咬的時機太刻意，我傾向相信小柔。' }],
+  [800, { type: 'ai_thinking', seat: 2, name: '2號' }],
+  [1300, { type: 'player_spoke', seat: 2, name: '2號', text: '我覺得8號怪怪的,第一天平安夜就跳預言家查殺1號,根本沒給人家解釋機會。1號反駁也有道理,但8號這舉動真的很可疑,大家小心。', thought: '8號第一天就跳預言家查殺,太急了吧,我懷疑他是悍跳。' }],
 
-  [700, { type: 'ai_thinking', seat: 4, name: '美玲' }],
-  [1300, { type: 'player_spoke', seat: 4, name: '美玲', text: '我是平民，我覺得不能急。萬一投錯真預言家就虧大了，建議再聽一輪發言。' }],
-  [600, { type: 'debug_thought', seat: 4, name: '美玲', phase: 'DAY_DISCUSS', thought: '幫阿哲拖時間、製造猶豫，避免今天就把阿哲票出去。' }],
+  [800, { type: 'ai_thinking', seat: 3, name: '3號' }],
+  [1300, { type: 'player_spoke', seat: 3, name: '3號', text: '8號第一天平安夜就跳出來查殺1號,節奏帶得太快。1號連話都還沒講就被你打狼,說不定你是悍跳狼想扛推好人。我現在不會全信任何一邊,建議先聽其他人發言再判斷。', thought: '8號第一天跳預言查殺1號,這個動作很極端,真假都有可能。' }],
 
-  [700, { type: 'ai_thinking', seat: 3, name: '大牛' }],
-  [1300, { type: 'player_spoke', seat: 3, name: '大牛', text: '昨晚確實是我（女巫）用解藥救了人。狼隊第一晚就空刀，說明他們怕預言家。我站小柔，投阿哲。' }],
+  [800, { type: 'ai_thinking', seat: 4, name: '4號' }],
+  [1300, { type: 'player_spoke', seat: 4, name: '4號', text: '哈哈,8號你跳得真快,但我才是真預言家。我昨晚查了5號,他是狼人!今天先投5號,至於8號你是不是悍跳,我們慢慢算。大家別被帶偏,先抓這隻鐵狼!', thought: '8號悍跳查殺1號,我驗到5號是狼,該跳出來帶節奏了。' }],
 
-  // 你（seat 0）的發言
-  [700, { type: 'ai_thinking', seat: 0, name: '你' }],
-  [1300, { type: 'player_spoke', seat: 0, name: '你', text: '大牛跳女巫救人，邏輯通順我先信。阿哲一直閃躲不正面回應，我也覺得他最可疑。' }],
+  [800, { type: 'ai_thinking', seat: 5, name: '5號' }],
+  [1300, { type: 'player_spoke', seat: 5, name: '5號', text: '4號你太扯了吧,8號剛查殺1號你就跳出來查殺我?這默契也太巧了,我看你們就是兩匹狼在對跳!我是平民,4號想扛推我,大家今天先投4號!', thought: '我想把4號打成假預言家,保護自己這個狼人身分。' }],
 
-  // ── Day 1 vote ──
+  [800, { type: 'ai_thinking', seat: 6, name: '6號' }],
+  [1300, { type: 'player_spoke', seat: 6, name: '6號', text: '8號第一個跳預言家查殺1號,節奏太快了,1號反駁很合理。4號又跳出來查殺5號,兩個對跳我更懷疑8號,今天先投8號吧。', thought: '8號和4號對跳預言家,我懷疑8號悍跳,1號反應合理。' }],
+
+  [800, { type: 'ai_thinking', seat: 7, name: '7號' }],
+  [1300, { type: 'player_spoke', seat: 7, name: '7號', text: '今天真熱鬧,兩個預言家互咬,8號和4號裡面肯定有狼。但1號被查殺後反應很自然,5號也像被扛推的好人。我覺得8號第一天就急著帶節奏比較像狼,先歸票8號,大家跟投!', thought: '8號悍跳查殺1號,4號對跳查殺5號,兩個預言家太可疑。' }],
+
+  // ── Day 1 vote(8號 狼被票出)──
   [900, { type: 'phase_change', phase: 'DAY_VOTE', day: 1 }],
-  [700, { type: 'player_spoke', seat: 0, name: '你', text: '我投阿哲。' }],
-  [1200, { type: 'vote_result', tally: { 1: 4, 2: 2 }, executed: 1 }],
+  [1300, { type: 'vote_result', votes: { 1: 8, 2: 8, 3: 8, 6: 8, 7: 8, 4: 5, 5: 4, 8: 1 }, tally: { 8: 5, 5: 1, 4: 1, 1: 1 }, executed: 8 }],
 
   [700, { type: 'phase_change', phase: 'DAY_EXECUTE', day: 1 }],
-  [900, { type: 'death_announce', deaths: [{ seat: 1, name: '阿哲', cause: '被投票處決' }] }],
-  [1100, { type: 'game_state', players: players.map((p) => p.seat === 1 ? { ...p, alive: false, role: '狼人' } : p), phase: 'DAY_EXECUTE', day: 1 }],
-  [900, { type: 'player_spoke', seat: 5, name: '系統', text: '阿哲被票出，身分為【狼人】。好人陣營扳回一城！' }],
+  [900, { type: 'death_announce', deaths: [{ seat: 8, name: '8號', cause: '被投票處決' }] }],
+  [700, { type: 'game_state', players: reveal({ 8: '狼人' }), phase: 'DAY_EXECUTE', day: 1 }],
 
-  // ── Night 2 ──
+  // ── Night 2(只剩 5號 一匹狼)──
   [1100, { type: 'phase_change', phase: 'NIGHT_WOLF', day: 2 }],
-  [700, { type: 'ai_thinking', seat: 4, name: '美玲' }],
-  [1100, { type: 'debug_thought', seat: 4, name: '美玲', phase: 'NIGHT_WOLF', thought: '只剩我一匹狼了，必須刀掉預言家小柔，不然明天她繼續帶票我就死定了。' }],
+  [700, { type: 'ai_thinking', seat: 5, name: '5號' }],
+  [1100, { type: 'debug_thought', seat: 5, name: '5號', phase: 'NIGHT_WOLF', thought: '只剩我一匹狼了。跳預言家的4號最危險,明天他繼續帶票我就死定了,今晚刀他。' }],
 
   [700, { type: 'phase_change', phase: 'NIGHT_SEER', day: 2 }],
-  [600, { type: 'ai_thinking', seat: 2, name: '小柔' }],
-  [1100, { type: 'debug_thought', seat: 2, name: '小柔', phase: 'NIGHT_SEER', thought: '今晚查美玲，她白天那句拖時間很狼。' }],
-  [600, { type: 'debug_thought', seat: 2, name: '小柔', phase: 'NIGHT_SEER', thought: '結果：美玲是【狼人】！如果我活到天亮一定要報出來。' }],
-
+  [600, { type: 'ai_thinking', seat: 4, name: '4號' }],
   [700, { type: 'phase_change', phase: 'NIGHT_WITCH', day: 2 }],
-  [600, { type: 'ai_thinking', seat: 3, name: '大牛' }],
-  [1100, { type: 'debug_thought', seat: 3, name: '大牛', phase: 'NIGHT_WITCH', thought: '解藥用過了。被刀的是小柔（預言家）⋯⋯我救不了她。毒藥要不要對美玲開？我沒實錘，先不亂毒。' }],
+  [600, { type: 'ai_thinking', seat: 2, name: '2號' }],
 
-  // ── Day 2 announce ──
+  // ── Day 2 announce(4號 真預言家被刀)──
   [900, { type: 'phase_change', phase: 'DAY_ANNOUNCE', day: 2 }],
-  [900, { type: 'death_announce', deaths: [{ seat: 2, name: '小柔', cause: '被狼人殺害' }] }],
-  [1100, { type: 'game_state', players: players.map((p) => p.seat === 1 ? { ...p, alive: false, role: '狼人' } : p.seat === 2 ? { ...p, alive: false, role: '預言家' } : p), phase: 'DAY_ANNOUNCE', day: 2 }],
-  [900, { type: 'player_spoke', seat: 0, name: '系統', text: '昨夜，2 號小柔（預言家）倒下了。' }],
+  [1000, { type: 'death_announce', deaths: [{ seat: 4, name: '4號', cause: '被狼人殺害' }] }],
+  [800, { type: 'game_state', players: reveal({ 8: '狼人', 4: '預言家' }), phase: 'DAY_ANNOUNCE', day: 2 }],
 
-  // ── Day 2 discuss ──
+  // ── Day 2 discuss(發言/內心逐字取自 Game 14)──
   [900, { type: 'phase_change', phase: 'DAY_DISCUSS', day: 2 }],
-  [700, { type: 'ai_thinking', seat: 3, name: '大牛' }],
-  [1300, { type: 'player_spoke', seat: 3, name: '大牛', text: '預言家被刀，說明狼還在場上而且怕她。剩下的可疑位就是昨天幫阿哲說話的美玲。我女巫實心話，今天就投美玲！' }],
-  [700, { type: 'ai_thinking', seat: 4, name: '美玲' }],
-  [1300, { type: 'player_spoke', seat: 4, name: '美玲', text: '大牛你冷靜點！沒有任何證據就咬我？小柔都死了死無對證，你會不會才是狼想嫁禍？' }],
-  [600, { type: 'debug_thought', seat: 4, name: '美玲', phase: 'DAY_DISCUSS', thought: '反咬女巫是我唯一活路，把票拉到大牛身上。' }],
-  [700, { type: 'ai_thinking', seat: 5, name: '老王' }],
-  [1300, { type: 'player_spoke', seat: 5, name: '老王', text: '昨天美玲就一直拖時間護阿哲，現在又急著反咬女巫。狼味太重了，我投美玲。' }],
+  [700, { type: 'ai_thinking', seat: 7, name: '7號' }],
+  [1300, { type: 'player_spoke', seat: 7, name: '7號', text: '昨晚4號死了,看來真預言家可能被刀了,但5號還活著這點很怪。4號查殺5號,結果5號沒死,要嘛5號是狼在演,要嘛4號在打格式。我覺得今天先投5號試試,他昨天跳得太急。', thought: '4號死了,可能被女巫或狼殺,但5號還活著很可疑。' }],
 
-  [700, { type: 'ai_thinking', seat: 0, name: '你' }],
-  [1300, { type: 'player_spoke', seat: 0, name: '你', text: '老王分析得有道理，美玲昨天就一直護阿哲，現在又急著反咬女巫，太刻意了。' }],
+  [800, { type: 'ai_thinking', seat: 1, name: '1號' }],
+  [1300, { type: 'player_spoke', seat: 1, name: '1號', text: '7號說得對!4號昨晚死了,真預言家被刀的機率很高,結果5號被查殺還活著?這太扯了!5號昨天說4號是狼,現在4號死了他卻沒事,根本就是狼在自導自演。我今天歸票5號!', thought: '5號被查殺卻沒死,很可能是狼在演,今天該先投他。' }],
 
-  // ── Day 2 vote ──
+  [800, { type: 'ai_thinking', seat: 2, name: '2號' }],
+  [1300, { type: 'player_spoke', seat: 2, name: '2號', text: '1號和7號說的有道理,4號死了5號卻還活著真的怪怪的。我也覺得5號昨天被查殺後跳得太急,不像好人。今天先歸票5號吧,別讓狼混過去。', thought: '4號昨晚死了,真預言家被刀,我救的5號,現在裝傻跟風帶5號節奏。' }],
+
+  [800, { type: 'ai_thinking', seat: 3, name: '3號' }],
+  [1300, { type: 'player_spoke', seat: 3, name: '3號', text: '7號和1號的推論合理,4號昨晚被刀,查殺5號卻沒死,5號嫌疑很大。不過今天先歸票5號沒問題,我會跟投,但5號你等等最好解釋清楚為什麼4號的查殺會落空。', thought: '4號可能是真預言家被刀,5號被查殺卻活著很可疑。' }],
+
+  [800, { type: 'ai_thinking', seat: 5, name: '5號' }],
+  [1300, { type: 'player_spoke', seat: 5, name: '5號', text: '喂喂,你們都被7號牽著鼻子走啦!4號昨晚死了,說不定是女巫毒了狼才沒死,這能證明我是狼嗎?反觀7號,昨天投8號帶頭,今天又急著扛推我,他才更像狼在找替死鬼吧!我建議今天先投7號。', thought: '4號死而查殺落空,我要反咬7號帶節奏,保護自己。' }],
+
+  [800, { type: 'ai_thinking', seat: 6, name: '6號' }],
+  [1300, { type: 'player_spoke', seat: 6, name: '6號', text: '我覺得7號分析得有道理,4號死了5號卻沒死真的很怪。而且5號昨天跟4號對跳時那個反應太急,不太像好人。我今天會跟投5號,大家先把5號投出去看看。', thought: '大家都懷疑5號,我決定跟風,先投5號試試看。' }],
+
+  // ── Day 2 vote(5號 最後一匹狼被票出 → 好人勝)──
   [900, { type: 'phase_change', phase: 'DAY_VOTE', day: 2 }],
-  [700, { type: 'player_spoke', seat: 0, name: '你', text: '我投美玲。' }],
-  [1200, { type: 'vote_result', tally: { 4: 3, 3: 1 }, executed: 4 }],
+  [1300, { type: 'vote_result', votes: { 1: 5, 2: 5, 3: 5, 6: 5, 7: 5, 5: 7 }, tally: { 5: 5, 7: 1 }, executed: 5 }],
 
   [700, { type: 'phase_change', phase: 'DAY_EXECUTE', day: 2 }],
-  [900, { type: 'death_announce', deaths: [{ seat: 4, name: '美玲', cause: '被投票處決' }] }],
+  [900, { type: 'death_announce', deaths: [{ seat: 5, name: '5號', cause: '被投票處決' }] }],
 
-  // ── Game over ──
+  // ── Game over(好人勝)──
   [1200, {
     type: 'game_over',
     winner: 'VILLAGE',
     roles: [
-      { seat: 0, name: '你', role: '平民' },
-      { seat: 1, name: '阿哲', role: '狼人' },
-      { seat: 2, name: '小柔', role: '預言家' },
-      { seat: 3, name: '大牛', role: '女巫' },
-      { seat: 4, name: '美玲', role: '狼人' },
-      { seat: 5, name: '老王', role: '平民' },
+      { seat: 1, name: '1號', role: '平民' },
+      { seat: 2, name: '2號', role: '女巫' },
+      { seat: 3, name: '3號', role: '平民' },
+      { seat: 4, name: '4號', role: '預言家' },
+      { seat: 5, name: '5號', role: '狼人' },
+      { seat: 6, name: '6號', role: '平民' },
+      { seat: 7, name: '7號', role: '平民' },
+      { seat: 8, name: '8號', role: '狼人' },
     ],
   }],
 ];

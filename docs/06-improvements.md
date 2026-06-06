@@ -16,13 +16,21 @@
 **已做**:`vote_result` 事件帶 `votes`(voter→target);前端 `state.js` 透傳,`SpeechLog` 依被投對象分組畫出「3號、4號 ➜ 5號 [票數]」連線,被處決者刪除線+紅字標示。
 **檔案**:`engine.py`(vote_result)、`state.js`、`SpeechLog.jsx`、`App.css`(`.syslog__voteflow` 等)。
 
-### #17 雙層 AI 守門 ✅ 已完成(2026-06-05)
-- **線上 guard**(`agent.ai_guard_speech`,deepseek + JSON mode):每句發言公開前二元判斷洩漏/內心獨白,即時改寫或退中性墊檔。實測 5/6,不誤判假跳。`GUARD_ENABLED` 可開關。
-- **離線 critic**(Claude Opus agent 讀 transcript):量化洩漏率/連貫/角色扮演。
-- `_speech_looks_bad` 已瘦身為純結構檢查(關鍵字 leak soup 移除,語意交給 guard)。
+### #17 線上 AI 守門 + 格式根治 ✅ 已完成(2026-06-06 最終)
+- **線上 guard**(`agent.ai_guard_speech`,deepseek + JSON mode):每句發言公開前二元判斷語意洩漏/內心獨白,即時改寫或退墊檔。對**所有職業**都跑(不分好壞)。`GUARD_ENABLED` 可開關。
+- **離線 critic**(Claude Opus agent 讀 transcript)+ **修正判準**:好人公開報查驗/守人=合法丟情報**不算洩漏**,只算「狼破功」+「格式雜訊」。
+- **格式 bug 根治(code,確定性)**:
+  - `parse.clip_speech` 補上 `thinking|speak|think`(原本漏掉 → `</thinking>` 沒清掉)。
+  - `agent._too_similar`:發言≈內心(模型漏給 `<發言>` 標籤、fallback 把內心當發言)→ 觸發嚴格重試。
+- **最終 A/B(8w2,各 100 場,英文標籤+修補)**:洩漏 **14%→2%(~7倍,Fisher p≈0.002 顯著)**;**狼自曝 7→0**。
+  - 分工結論:**結構瑕疵(verbatim/標籤)用 code 根治(兩組≈0)、語意洩漏(狼破功/元敘述)用 LLM guard**。
+  - 踩雷史:各50場曾誤得「砍半」(評審變異)、各100場曾誤得「17%=17%無效」(判準錯+格式bug);修正後 14%→2% 為準。詳見 `08-sim-results.md`。
 
 ### #18 Prompt 重排省 cache ✅ 已完成(2026-06-05)
-靜態前綴(語言/策略/格式/範例)在前、動態局勢在後。實測 DeepSeek cache 命中約 **24%**(2026-06-05 當日 input:cache hit 5.16M / 總 input 21.72M = 23.8%)。命中率受限於:每場玩家/性格/局勢都不同、靜態前綴相對整體 input 偏短、conc=40 同時多場 prefix 不共享且 cache 會過期。檔案:`prompts.py`(`LANG_RULES`/`SPEECH_GLOBAL`/`speech_system`/`speech_user`)。
+靜態前綴(語言/策略/格式/範例)在前、動態局勢在後 → 利用 DeepSeek context cache。實測命中約 **24%**(當日 cache hit 5.16M / 總 input 21.72M);天花板受限於遊戲 log 每回合都變、靜態前綴占比小。海報只講「靜態在前以利 cache」不放數字。檔案:`prompts.py`(`LANG_RULES`/`_speech_global`/`speech_system`/`speech_user`)。
+
+### #19 英文結構化標籤(預設)✅ 已完成(2026-06-06)
+標籤改英文 `<thought>/<speech>`(內容仍繁中),`prompts.set_tag_lang()` 可切回中文。標籤 A/B(各30場)顯示中/英殘留標籤幾乎一樣(~0.2%)→ **真正修好殘留標籤的是 #17 的 clip bug**,英文標籤只是更貼近訓練語料的合理預設。
 
 ### #3 模型連線異常的可見提示
 **問題**:LLM 失敗只印 stderr,模型掛掉時整場變空話卻無提示(之前 tunnel 斷就踩過)。

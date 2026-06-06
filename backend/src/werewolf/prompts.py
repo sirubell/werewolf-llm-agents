@@ -133,27 +133,44 @@ def hunter_shoot_prompt(player: Player, state: GameState) -> str:
     )
 
 
-# 發言用的全域靜態前綴:所有發言呼叫、所有玩家共用 → 最大快取前綴(策略/格式/範例皆放這)
-SPEECH_GLOBAL = (
-    f"{LANG_RULES}\n"
-    "現在是白天討論,你要發言。這是推理與心理戰,發言要『有遊戲內容』,"
-    "不要只講『再觀察』『某人很急』這種空話。\n"
-    "可用策略(挑適合的用):跳身分報情報(預言家/女巫/守衛可公開喊出帶節奏)、"
-    "說謊(狼可假跳預言家、報假查驗、誣陷真預言家、幫隊友洗白)、對跳對質、明確歸票並號召跟投。\n"
-    "【輸出格式】請『嚴格』用下面兩個標籤把內容包起來,標籤外不要有任何其他文字。"
-    "思考只能『一句、25 字以內』(內心真實盤算,不公開,別寫長以免佔掉發言);"
-    "發言才是重點,是你要公開講出口的話(2-4 句、講完整不要中斷),"
-    "裡面不可出現分析過程,也不可出現『我需要分析』『我作為…』這種內心獨白。\n"
-    "範例 →\n"
-    "<思考>6號跳預言家但邏輯怪,我懷疑他悍跳</思考>\n"
-    "<發言>我覺得6號很可疑,他查殺3號卻說不清理由,我先歸票6號,大家看看。</發言>"
-)
+# 結構化輸出標籤。預設英文 <thought>/<speech>(LLM 格式遵循更貼近訓練語料;內容仍為繁中)。
+# 可呼叫 set_tag_lang('zh') 切回中文做對照;同一場/同一批內固定 → 不影響 cache 前綴。
+TAG_THOUGHT = "thought"
+TAG_SPEECH = "speech"
+
+
+def set_tag_lang(lang: str) -> None:
+    """切換結構化輸出標籤語言:'en' → <thought>/<speech>;其餘 → 中文 <思考>/<發言>。"""
+    global TAG_THOUGHT, TAG_SPEECH
+    if lang == "en":
+        TAG_THOUGHT, TAG_SPEECH = "thought", "speech"
+    else:
+        TAG_THOUGHT, TAG_SPEECH = "思考", "發言"
+
+
+def _speech_global() -> str:
+    """發言用的全域靜態前綴(策略/格式/範例);依目前標籤語言產生。"""
+    t, s = TAG_THOUGHT, TAG_SPEECH
+    return (
+        f"{LANG_RULES}\n"
+        "現在是白天討論,你要發言。這是推理與心理戰,發言要『有遊戲內容』,"
+        "不要只講『再觀察』『某人很急』這種空話。\n"
+        "可用策略(挑適合的用):跳身分報情報(預言家/女巫/守衛可公開喊出帶節奏)、"
+        "說謊(狼可假跳預言家、報假查驗、誣陷真預言家、幫隊友洗白)、對跳對質、明確歸票並號召跟投。\n"
+        f"【輸出格式】請『嚴格』用 <{t}> 與 <{s}> 兩個標籤把內容包起來,標籤外不要有任何其他文字。"
+        f"<{t}> 只能『一句、25 字以內』(內心真實盤算,不公開,別寫長以免佔掉發言);"
+        f"<{s}> 才是重點,是你要公開講出口的話(2-4 句、講完整不要中斷),"
+        "裡面不可出現分析過程,也不可出現『我需要分析』『我作為…』這種內心獨白。\n"
+        "範例 →\n"
+        f"<{t}>6號跳預言家但邏輯怪,我懷疑他悍跳</{t}>\n"
+        f"<{s}>我覺得6號很可疑,他查殺3號卻說不清理由,我先歸票6號,大家看看。</{s}>"
+    )
 
 
 def speech_system(player: Player) -> str:
     """發言的 system message:全域發言規則(全場共用) → 角色提示 + 角色規則 + 身分(同角色/同玩家共用)。"""
     hint = SPEECH_HINTS.get(player.role, "")
-    return f"{SPEECH_GLOBAL}\n\n{_role_identity(player)}\n{hint}"
+    return f"{_speech_global()}\n\n{_role_identity(player)}\n{hint}"
 
 
 def speech_user(player: Player, state: GameState,
@@ -179,7 +196,7 @@ def speech_user(player: Player, state: GameState,
         f"{order_note}\n"
         f"請至少點名一位『存活』玩家並明確表態(懷疑/相信/要投他)且給理由,"
         f"符合你的性格、像真人在吵架推理。\n"
-        f"依格式輸出:<思考>...</思考> 換行 <發言>...</發言>"
+        f"依格式輸出:<{TAG_THOUGHT}>...</{TAG_THOUGHT}> 換行 <{TAG_SPEECH}>...</{TAG_SPEECH}>"
     )
 
 

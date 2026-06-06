@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 
 from . import parse, prompts
 from .llm import chat
@@ -53,6 +54,20 @@ def _speech_looks_bad(s: str) -> bool:
     return False
 
 
+def _norm(s: str) -> str:
+    """正規化:去標點與空白,方便比對發言與內心是否雷同。"""
+    return re.sub(r"[，。!?！?、…;；:：\s\"「」『』()（）]", "", (s or "").strip())
+
+
+def _too_similar(speech: str, thought: str) -> bool:
+    """發言與內心過度雷同 → 多半是模型漏給 <發言> 標籤,fallback 把內心當成發言。
+    只抓『幾乎一字不差/一個包含另一個』,不誤殺『平民思考與發言本來就相近』。"""
+    a, b = _norm(speech), _norm(thought)
+    if len(a) < 10 or len(b) < 10:           # 太短不判,避免誤殺
+        return False
+    return a == b or a in b or b in a        # 完全相同 / 其一完整包含另一個
+
+
 def _trim_trailing_fragment(s: str) -> str:
     """搶救被截斷的發言:若結尾有殘缺半句,砍到最後一個完整句末標點(不額外呼叫模型)。"""
     s = (s or "").strip()
@@ -91,9 +106,9 @@ async def ai_speak(player: Player, state: GameState, payload: dict | None = None
     if failed:  # 模型整個掛掉 → 情境化中性發言
         return {"thought": "", "speech": _default_speech(player, state), "raw": text}
 
-    # 層 1:優先解析 XML <思考>/<發言>;沒有再退回冒號行標籤 / 全文清理(雙保險)
-    sp = parse.extract_tag(text, "發言")
-    th = parse.extract_tag(text, "思考")
+    # 層 1:優先解析 XML 標籤(中/英可切);沒有再退回冒號行標籤 / 全文清理(雙保險)
+    sp = parse.extract_tag(text, prompts.TAG_SPEECH)
+    th = parse.extract_tag(text, prompts.TAG_THOUGHT)
     if sp is not None:
         thought, speech = (th or ""), parse.clip_speech(sp)
     else:
@@ -103,8 +118,8 @@ async def ai_speak(player: Player, state: GameState, payload: dict | None = None
     speech = _trim_trailing_fragment(speech)  # 先搶救被截斷的尾巴(免費)
 
     used_default = False
-    # 層 2:仍壞(空/太短/斷句/夾帶內心/自爆)→ 嚴格重試一次,並驗證重試結果
-    if _speech_looks_bad(speech):
+    # 層 2:仍壞(空/太短/斷句)或『發言≈內心』(模型漏給發言標籤把內心當發言)→ 嚴格重試一次
+    if _speech_looks_bad(speech) or _too_similar(speech, thought):
         strict = msgs + [
             {"role": "assistant", "content": text},
             {"role": "user", "content": (
@@ -115,7 +130,7 @@ async def ai_speak(player: Player, state: GameState, payload: dict | None = None
         ]
         text2, failed2 = await _safe_chat(strict, SPEECH_TEMP, max_tokens=220)
         cand = _trim_trailing_fragment(parse.clip_speech(text2)) if not failed2 else ""
-        if cand and not _speech_looks_bad(cand):
+        if cand and not _speech_looks_bad(cand) and not _too_similar(cand, thought):
             speech = cand
         else:  # 層 3:重試也不行 → 情境化中性發言(不死板、不洩漏)
             speech, used_default = _default_speech(player, state), True
@@ -128,11 +143,12 @@ async def ai_speak(player: Player, state: GameState, payload: dict | None = None
             {"role": "assistant", "content": text},
             {"role": "user", "content": (
                 f"你剛剛公開說了:「{final_speech}」。請用一句話(25 字以內)寫出你說這句話時"
-                f"的真實內心盤算(只有你看得到,可寫真實意圖)。只輸出:<思考>...</思考>")},
+                f"的真實內心盤算(只有你看得到,可寫真實意圖)。"
+                f"只輸出:<{prompts.TAG_THOUGHT}>...</{prompts.TAG_THOUGHT}>")},
         ]
         th_text, th_failed = await _safe_chat(fill, REFLECT_TEMP, max_tokens=120)
         if not th_failed:
-            thought = (parse.extract_tag(th_text, "思考") or th_text).strip()
+            thought = (parse.extract_tag(th_text, prompts.TAG_THOUGHT) or th_text).strip()
 
     # 層 4:線上 AI guard — 公開前守門(偵測洩漏/內心獨白,並用 guard 的改寫即時替換)
     if GUARD_ENABLED and not used_default:

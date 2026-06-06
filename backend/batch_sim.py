@@ -18,6 +18,7 @@ import time
 from collections import Counter
 
 from werewolf import agent as _agent
+from werewolf import prompts as _prompts
 from werewolf.agent import _speech_looks_bad
 from werewolf.engine import run_game
 from werewolf.llm import chat, current_model
@@ -71,7 +72,7 @@ async def one_game(gid: int, comp: dict) -> dict:
     rec = {
         "game": gid, "n_players": len(players), "comp": comp,
         "winner": None, "days": 0, "speeches": 0, "fallback_speeches": 0,
-        "no_thought": 0, "bad_speech": 0,
+        "no_thought": 0, "bad_speech": 0, "residual_tag": 0,
         "deaths": {"wolf": 0, "poison": 0, "hunter": 0, "vote": 0},
         "dead_seats": [], "transcript": [], "critic": None, "error": None,
     }
@@ -88,6 +89,10 @@ async def one_game(gid: int, comp: dict) -> dict:
                     rec["fallback_speeches"] += 1   # 用到中性墊檔
                 if _speech_looks_bad(txt):
                     rec["bad_speech"] += 1          # 最終發言仍不佳(理應極少)
+                # 殘留標籤/格式雜訊(中英標籤 A/B 用):最終發言裡仍夾帶標籤或尖括號
+                if re.search(r"</?\s*(思考|發言|內心|thought|thinking|think|speech|speak)\s*>?", txt, re.I) \
+                        or re.search(r"[<>]", txt):
+                    rec["residual_tag"] += 1
                 th = (ev.get("thought") or "").strip()
                 if not th:
                     rec["no_thought"] += 1          # 沒有內心話
@@ -119,7 +124,7 @@ async def one_game(gid: int, comp: dict) -> dict:
     rec["total_deaths"] = sum(rec["deaths"].values())
     print(f"[{gid:>2}] {rec['winner'] or 'ERR':7} "
           f"{rec['days']}天 死{rec['total_deaths']} "
-          f"發言{rec['speeches']}(墊{rec['fallback_speeches']}/壞{rec['bad_speech']}/無思{rec['no_thought']}) "
+          f"發言{rec['speeches']}(墊{rec['fallback_speeches']}/壞{rec['bad_speech']}/標{rec['residual_tag']}/無思{rec['no_thought']}) "
           f"{rec['secs']}s" + (f"  ⚠️{rec['error']}" if rec["error"] else ""),
           flush=True)
     return rec
@@ -181,17 +186,21 @@ async def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 30
     conc = int(sys.argv[2]) if len(sys.argv) > 2 else 5
     comp_key = sys.argv[3] if len(sys.argv) > 3 else "6"
-    # argv[4]: noguard → 關閉線上 guard(做 A/B 對照用);預設開啟
-    guard_on = not (len(sys.argv) > 4 and sys.argv[4] == "noguard")
+    # argv[4..]: 關鍵字(順序不限)→ noguard:關閉線上 guard;zh:改用中文標籤(預設英文)
+    extra = [a.lower() for a in sys.argv[4:]]
+    guard_on = "noguard" not in extra
+    tag_lang = "zh" if "zh" in extra else "en"
     _agent.GUARD_ENABLED = guard_on
-    tag = "guard" if guard_on else "noguard"
+    _prompts.set_tag_lang(tag_lang)
+    tag = ("guard" if guard_on else "noguard") + ("_zh" if tag_lang == "zh" else "")
 
     comp = COMPS.get(comp_key, COMPS["6"])
     comp_disp = ("8人隨機神職(預言家固定 + 女巫/獵人/守衛 隨機2)" if comp_key == "8r" else str(comp))
     jsonl = f"sim_results_{comp_key}_{tag}.jsonl"
     md_path = f"../docs/08-sim-results-{comp_key}-{tag}.md"
     print(f"模型={current_model()}  場數={n}  並行={conc}  配置={comp_key}={comp_disp}  "
-          f"線上guard={'開' if guard_on else '關'}\n", flush=True)
+          f"線上guard={'開' if guard_on else '關'}  標籤={tag_lang}({_prompts.TAG_THOUGHT}/{_prompts.TAG_SPEECH})\n",
+          flush=True)
 
     sem = asyncio.Semaphore(conc)
     results: list[dict] = []
@@ -230,6 +239,7 @@ async def main():
     fb = sum(r["fallback_speeches"] for r in ok)
     nt = sum(r["no_thought"] for r in ok)
     bad = sum(r["bad_speech"] for r in ok)
+    rt = sum(r.get("residual_tag", 0) for r in ok)
     dc = Counter()
     for r in ok:
         dc.update(r["deaths"])
@@ -313,7 +323,7 @@ async def main():
 
     print("\n" + "=" * 50)
     print(f"[{comp_key}人] 完成 {len(ok)}/{n}  狼勝 {wolf} ({pct(wolf,len(ok))}) 好勝 {vill} ({pct(vill,len(ok))})")
-    print(f"平均 {avg_days:.1f} 天  墊檔 {fb} 壞 {bad} 無思 {nt} / 共 {sp} 句")
+    print(f"平均 {avg_days:.1f} 天  墊檔 {fb} 壞 {bad} 殘留標籤 {rt} 無思 {nt} / 共 {sp} 句")
     if crits:
         print(f"AI評審: 洩漏 {avg_leak:.1f}/場  連貫 {avg_coh:.1f}/10  角色 {avg_rp:.1f}/10")
     print(f"耗時 {elapsed/60:.1f} 分  明細已寫入 {md_path}")

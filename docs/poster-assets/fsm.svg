@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 760" font-family="'Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="760" fill="#ffffff"/>
+
+  <!-- NIGHT group -->
+  <rect x="120" y="24" width="380" height="208" rx="14" fill="#0f172a" opacity="0.04"/>
+  <rect x="120" y="24" width="380" height="208" rx="14" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="140" y="48" font-size="15" font-weight="700" fill="#334155">🌙 夜晚</text>
+
+  <rect x="170" y="56" width="280" height="36" rx="8" fill="#e0e7ff" stroke="#475569"/>
+  <text x="310" y="80" text-anchor="middle" font-size="14.5" fill="#1e293b">① 守衛 守人</text>
+  <rect x="170" y="100" width="280" height="36" rx="8" fill="#e0e7ff" stroke="#475569"/>
+  <text x="310" y="124" text-anchor="middle" font-size="14.5" fill="#1e293b">② 狼人 商量 + 刀人</text>
+  <rect x="170" y="144" width="280" height="36" rx="8" fill="#e0e7ff" stroke="#475569"/>
+  <text x="310" y="168" text-anchor="middle" font-size="14.5" fill="#1e293b">③ 預言家 查驗（結果私有）</text>
+  <rect x="170" y="188" width="280" height="36" rx="8" fill="#e0e7ff" stroke="#475569"/>
+  <text x="310" y="212" text-anchor="middle" font-size="14.5" fill="#1e293b">④ 女巫 救 / 毒</text>
+  <line x1="310" y1="92" x2="310" y2="100" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="310" y1="136" x2="310" y2="144" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="310" y1="180" x2="310" y2="188" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <line x1="310" y1="232" x2="310" y2="258" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- 公布死亡 -->
+  <rect x="190" y="260" width="240" height="40" rx="9" fill="#fef9c3" stroke="#475569"/>
+  <text x="310" y="285" text-anchor="middle" font-size="15" fill="#1e293b">天亮：公布昨夜死亡</text>
+
+  <line x1="310" y1="300" x2="310" y2="324" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- win check 1 -->
+  <path d="M310,326 L388,366 L310,406 L232,366 Z" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="310" y="362" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">勝負</text>
+  <text x="310" y="380" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">判定？</text>
+
+  <line x1="310" y1="406" x2="310" y2="430" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="322" y="422" font-size="12.5" fill="#334155">未分勝負</text>
+
+  <!-- 討論 -->
+  <rect x="190" y="432" width="240" height="40" rx="9" fill="#dbeafe" stroke="#475569"/>
+  <text x="310" y="457" text-anchor="middle" font-size="15" fill="#1e293b">白天：依序發言討論</text>
+  <line x1="310" y1="472" x2="310" y2="494" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- 投票 -->
+  <rect x="190" y="496" width="240" height="40" rx="9" fill="#dbeafe" stroke="#475569"/>
+  <text x="310" y="521" text-anchor="middle" font-size="15" fill="#1e293b">投票（平行收票）</text>
+  <line x1="310" y1="536" x2="310" y2="558" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- 處決 -->
+  <rect x="190" y="560" width="240" height="40" rx="9" fill="#dbeafe" stroke="#475569"/>
+  <text x="310" y="585" text-anchor="middle" font-size="15" fill="#1e293b">處決得票最高者</text>
+  <line x1="310" y1="600" x2="310" y2="622" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- win check 2 -->
+  <path d="M310,624 L388,664 L310,704 L232,664 Z" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="310" y="660" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">勝負</text>
+  <text x="310" y="678" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">判定？</text>
+
+  <!-- 反思 + loop back -->
+  <line x1="232" y1="664" x2="150" y2="664" stroke="#334155" stroke-width="2"/>
+  <text x="190" y="656" text-anchor="middle" font-size="12.5" fill="#334155">未分勝負</text>
+  <rect x="40" y="644" width="110" height="40" rx="9" fill="#dcfce7" stroke="#475569"/>
+  <text x="95" y="669" text-anchor="middle" font-size="14" fill="#166534">每日反思</text>
+  <!-- loop arrow up to night (day+1) -->
+  <path d="M95,644 L95,138 L120,138" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#a)"/>
+  <text x="60" y="400" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" transform="rotate(-90 60 400)">回到夜晚（天數 +1）</text>
+
+  <!-- GAME OVER -->
+  <line x1="388" y1="366" x2="560" y2="366" stroke="#b91c1c" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="388" y1="664" x2="560" y2="664" stroke="#b91c1c" stroke-width="2" marker-end="url(#a)"/>
+  <text x="478" y="358" text-anchor="middle" font-size="12.5" fill="#b91c1c">分出勝負</text>
+  <text x="478" y="656" text-anchor="middle" font-size="12.5" fill="#b91c1c">分出勝負</text>
+  <path d="M560,366 L620,366 L620,664 L560,664" fill="none" stroke="#b91c1c" stroke-width="2"/>
+  <rect x="560" y="486" width="120" height="58" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+  <text x="620" y="512" text-anchor="middle" font-size="15" font-weight="700" fill="#7f1d1d">GAME OVER</text>
+  <text x="620" y="532" text-anchor="middle" font-size="12.5" fill="#7f1d1d">揭曉全角色</text>
+  <line x1="620" y1="486" x2="620" y2="475" stroke="#b91c1c" stroke-width="2"/>
+  <line x1="620" y1="544" x2="620" y2="555" stroke="#b91c1c" stroke-width="2"/>
+
+  <!-- 勝負規則小註 -->
+  <text x="360" y="736" text-anchor="middle" font-size="16" fill="#334155">勝負規則：狼全滅 → 好人勝；存活狼 ≥ 存活好人 → 狼勝。</text>
+</svg>

@@ -54,8 +54,10 @@ def parse_yes(field_text: str) -> bool:
 def clip_speech(s: str, max_len: int = 180) -> str:
     """清掉殘留的思考/策略前綴,並把過長發言截到前幾句,避免內心話塞進公開發言。"""
     s = (s or "").strip()
-    # 去殘留標籤(含被截斷的半個標籤,如 `</思考`、`<發言`)
-    s = re.sub(r"</?\s*(思考|發言|內心|策略|分析|thought|speech)\s*>?", "", s).strip()
+    # 去殘留標籤(含被截斷的半個標籤,如 `</思考`、`<發言`、`</thinking>`)
+    s = re.sub(
+        r"</?\s*(思考|發言|內心|策略|分析|thought|thinking|think|speech|speak)\s*>?",
+        "", s, flags=re.I).strip()
     s = re.sub(r"^\s*(思考|策略|分析|內心|內心話)\s*[:：].*?(?:\n|$)", "", s).strip()
     if len(s) <= max_len:
         return s

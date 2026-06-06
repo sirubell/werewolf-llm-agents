@@ -134,6 +134,7 @@ export default function App() {
 
   function startMock() {
     setMockMode(true);
+    setDebugOpen(true); // 範例播放自動開啟思維透視,方便展示/擷圖內心話
     clearQueue();
     dispatch({ type: 'RESET' });
     dispatch({ type: 'CONNECTION', status: 'open' });
