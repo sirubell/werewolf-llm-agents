@@ -1,7 +1,8 @@
-# 海報製作進度與重建方式(2026-06-06)
+# 海報 / PPT 製作進度與重建方式(2026-06-06)
 
-> 這份記錄「研討會海報怎麼做出來的、目前狀態、怎麼重生」,給之後的對話接手用。
-> 成品(可編輯)= `docs/poster-assets/模組期末報告海報.pptx`。海報內容稿見 `09-poster.md`。
+> 這份記錄「研討會海報 + 報告 PPT 怎麼做出來的、目前狀態、怎麼重生」,給之後的對話接手用。
+> 海報成品(可編輯)= `docs/poster-assets/模組期末報告海報.pptx`(內容稿 `09-poster.md`)。
+> PPT 草稿 = `docs/poster-assets/期末報告簡報.pptx`(內容稿 `10-ppt.md`;製作見最下方「PPT 草稿」章)。
 
 ## 一句話狀態
 海報**已完整、素材到齊、可交**,以程式(python-pptx)在助教 template 上生成。
@@ -27,7 +28,9 @@
 | 檔案 | 說明 |
 |---|---|
 | `build_poster.py` | **海報生成腳本**(改這個 → 重跑 → 覆蓋產生 pptx) |
-| `模組期末報告海報.pptx` | **成品**(原本是半成品,已被腳本覆蓋為完整版) |
+| `build_ppt.py` | **PPT 草稿生成腳本**(16:9、8 張、講稿寫進備註欄;見最下方章節) |
+| `模組期末報告海報.pptx` | 海報**成品**(原本是半成品,已被腳本覆蓋為完整版) |
+| `期末報告簡報.pptx` / `_思源.pptx` | **PPT 草稿**(主檔 + Mac 備用版) |
 | `POSTER_研討會_Template.pptx` | 助教 template;**大背景圖在投影片母片裡**,所以用它當底就自動帶背景 + 標題版位 |
 | `POSTER_研討會_Template.pdf` | 助教 template 的 PDF |
 | `architecture/fsm/agent/winrate/ab_guard .svg` | 5 張圖原始 SVG(改圖改這裡) |
@@ -95,6 +98,25 @@ sips -s format png --resampleWidth 2200 "/tmp/prev/模組期末報告海報.pdf"
 - **全形標點複查結論**:掃過 `build_poster.py` + 全部 SVG,**所有會顯示的文字都是全形**;研究動機的問號是全形 `？`(U+FF1F),先前的疑慮是掃描器誤判 Python 程式碼的半形括號/逗號。剩餘半形只在**原始碼註解**(`build_poster.py` `#` 註解、`agent.svg` 的 `<!-- -->`),不會印出。
 - **字型備用版**:加 `POSTER_EA` 開關 → `POSTER_EA="Source Han Sans TC"` 產出 `_思源.pptx`(思源黑體已裝在本機 `~/Library/Fonts`)。**微軟正黑體版仍是主檔**。
 - **PDF 匯出尺寸**:海報投影片 = **A0(841×1189mm)**;用「匯出 PDF」(非「列印成 PDF」)才會等於投影片大小、無白框。LibreOffice headless `--convert-to pdf` 即為 A0。使用者誤用 A4 列印會出現一圈白邊。
+
+---
+
+## PPT 草稿(程式生成,2026-06-06)
+報告用簡報也以程式生成(同海報思路),內容稿見 `10-ppt.md`。
+
+- **腳本**:`docs/poster-assets/build_ppt.py`(獨立於 `build_poster.py`,但**沿用同一套字型/配色/`add_para` 真項目符號**,並**重用海報的 `*_hi.png` 圖**:architecture / agent / winrate / ab_guard / 思維透視_fig,加一張 App 截圖)。
+- **成品**:`docs/poster-assets/期末報告簡報.pptx`(主檔,微軟正黑體+Times New Roman)、`期末報告簡報_思源.pptx`(Mac 備用版)、各自 `.pdf` 預覽。
+- **規格**:16:9(13.333×7.5 in)、**8 張**、不套助教 template(那是海報專用),改自畫乾淨版面(每張:左上紫色編號徽章+標題+細線+頁碼;封面/結語用紫底強調塊)。
+- **講稿寫進「備註欄」**:每張 `slide.notes_slide` 都塞了 `10-ppt.md` 對應段落,報告開「簡報者檢視」即可照講。
+- **8 張流程**:① 封面(hook 框)② 研究動機(Q1–Q3)③ 系統架構(架構圖+三層+為何不用框架,頂部核心原則橫幅)④ 方法(多代理人/協商/反思/穩健輸出/AI 守門 + agent 圖)⑤ 招牌:思維透視(`思維透視_fig.png` 三卡)⑥ 現場 DEMO(要點+App 截圖;demo 三張併一張)⑦ 結果與發現(winrate+ab_guard+三條洞察)⑧ 限制・未來・結語(紫底金句)。
+- **重建指令**:
+  ```bash
+  cd "/Users/siru/NYCU/Special Topics/werewolf/docs/poster-assets"
+  uv run --with python-pptx --with pillow python build_ppt.py          # 主檔(微軟正黑體)
+  POSTER_EA="思源黑體" uv run --with python-pptx --with pillow python build_ppt.py   # 備用版
+  /Applications/LibreOffice.app/Contents/MacOS/soffice --headless --convert-to pdf --outdir . 期末報告簡報.pptx
+  ```
+  > 註:`build_ppt.py` 用 `uv run --with python-pptx --with pillow`(不需 `.postervenv`);海報腳本則用 `.postervenv`。兩者都靠 `aspect()` 以 PIL 讀實際 PNG 比例,改圖不用改腳本。
 
 ---
 
