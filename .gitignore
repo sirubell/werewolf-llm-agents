@@ -21,6 +21,7 @@ frontend/node_modules/
 
 # demo artifacts
 *.mp4
+*.mov
 recordings/
 
 # generated simulation data (regenerable via batch_sim.py — keep figures & analysis .md only)
